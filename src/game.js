@@ -204,9 +204,9 @@ function render() {
       li.style.display = "";
       btn.disabled = true;
       btn.classList.add("mystery");
-      btn.querySelectorAll(".up-name").textContent = "???";
-      btn.querySelectorAll(".up-cost").textContent = "";
-      btn.querySelectorAll(".up-desc").textContent = "Not yet.";
+      btn.querySelector(".up-name").textContent = "???";
+      btn.querySelector(".up-cost").textContent = "";
+      btn.querySelector(".up-desc").textContent = "Not yet.";
       continue;
     }
 
@@ -214,11 +214,11 @@ function render() {
     btn.classList.remove("mystery");
     const plan = getBuyPlan(up);
     const costText = buyMode === "max" && plan.canBuy
-      ? "x" + plan.qty + " . " + fmt(plan.cost)
+      ? "x" + plan.qty + " · " + fmt(plan.cost)
       : fmt(plan.cost);
-    btn.querySelectorAll(".up-name").textContent = up.name + " (" + owned + ")";
-    btn.querySelectorAll(".up-cost").textContent = up.costText;
-    btn.querySelectorAll(".up-desc").textContent = up.desc;
+    btn.querySelector(".up-name").textContent = up.name + " (" + owned + ")";
+    btn.querySelector(".up-cost").textContent = costText;
+    btn.querySelector(".up-desc").textContent = up.desc;
     btn.disabled = !plan.canBuy;
   }
 }
@@ -299,7 +299,7 @@ recalc();
 const earned = load();
 if (earned > 0) {
   holdWhisper = true;
-  whisperEl.textContent = "While you were gone, " + earned + " souls gathered.";
+  whisperEl.textContent = "While you were gone, " + fmt(earned) + " souls gathered.";
 }
 render();
 scheduleBlink();
