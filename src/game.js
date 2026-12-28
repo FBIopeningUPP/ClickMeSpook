@@ -6,6 +6,10 @@ const shopListEl = document.getElementById("shop-list");
 const resetEl = document.getElementById("reset");
 
 const shopTitleEl = document.getElementById("shop-title");
+const actLabelEl = document.getElementById("act-label");
+const heatFillEl = document.getElementById("heat-fill");
+const heatTextEl = document.getElementById("heat-text");
+const heatWrapEl = heatFillEl.parentElement.parentElement;
 const baseTitle = document.title;
 
 console.log("ClickMeSpook loaded");
@@ -166,6 +170,27 @@ function buildShop() {
 
 let whisperStage = -1;
 let holdWhisper = false;
+let currentAct = -1;
+
+function updateAct() {
+  let idx = 0;
+  for (let i = 0; i < ACTS.length; i++) {
+    if (state.totalSouls >= ACTS[i].at) idx = i;
+  }
+  if (idx === currentAct) return;
+
+  const firstRun = currentAct === -1;
+  currentAct = idx;
+  const act = ACTS[idx];
+  document.body.dataset.act = String(act.id);
+  actLabelEl.textContent = act.label;
+  shopTitleEl.textContent = act.shopTitle;
+
+  if (!firstRun) {
+    actLabelEl.classList.add("act-flash");
+    setTimeout(() => actLabelEl.classList.remove("act-flash"), 1400);
+  }
+}
 
 function updateWhisper() {
   let stage = 0;
@@ -175,7 +200,6 @@ function updateWhisper() {
   if (stage === whisperStage) return;
 
   whisperStage = stage;
-  shopTitleEl.textContent = stage >= 4 ? "Feed it" : "Offering";
   document.body.style.setProperty("--creep", stage / (WHISPERS.length - 1));
 
   if (!holdWhisper) {
@@ -184,6 +208,7 @@ function updateWhisper() {
 }
 
 function render() {
+  updateAct();
   updateWhisper();
   soulCountEl.textContent = fmt(state.souls);
   soulRateEl.textContent = state.perSecond % 1 === 0 ? fmt(state.perSecond) : state.perSecond.toFixed(1);
@@ -236,16 +261,41 @@ function showGain(event, amount, label) {
 
 let blinking = false;
 let blinkTimer = null;
+let heat = 0;
+let bitten = false;
+
+function heatMult() {
+  if (heat >= 65) return 2;
+  if (heat >= 30) return 1.5;
+  return 1
+}
+
+function updateHeatUI() {
+  heatFillEl.style.width = heat + "%";
+  const danger = heat >= 85 || bitten;
+  heatWrapEl.classList.toggle("danger", danger);;
+  pumpkinEl.classList.toggle("hot", !bitten && heat >= 85);
+
+  if (bitten) {
+    heatTextEl.textContent = "too fast";
+  } else if (heat >= 85) {
+    heatTextEl.textContent = "x2 • careful";
+  } else if (heatMult() > 1) {
+    heatTextEl.textContent = "x" + heatMult();
+  } else {
+    heatTextEl.textContent = "";
+  }
+}
 
 function endBlink() {
   blinking = false;
   clearTimeout(blinkTimer);
   blinkTimer = null;
-  pumpkinEl.textContent = "🎃";
+  if (!bitten) pumpkinEl.textContent = "🎃";
 }
 
 function startBlink() {
-  if (blinking) return;
+  if (blinking || blinking) return;
   blinking = true;
   pumpkinEl.textContent = "👁️";
   blinkTimer = setTimeout(endBlink, 2500);
@@ -258,14 +308,48 @@ function scheduleBlink() {
   }, 25000 + Math.random() * 35000);
 }
 
+function biteBack(event) {
+  if (blinking) endBlink();
+  bitten = true;
+  heat = 100;
+  pumpkinEl.textContent = "💀";
+  pumpkinEl.classList.add("bitten");
+
+  const loss = Math.min(Math.floor(state.souls * 0.08), Math.max(25, Math.floor(state.perSecond * 4)));
+  state.souls = Math.max(0, state.souls - loss);
+
+  holdWhisper = true;
+  whisperEl.textContent = "Slow down. It Bites";
+
+  const gain = document.createElement("span");
+  gain.className = "gain bad";
+  gain.textContent = loss > 0 ? "-" + fmt(loss) : "!";
+  gain.style.left = event.clientX + "px";
+  gain.style.top = event.clientY + "px";
+  document.body.appendChild(gain);
+  gain.addEventListener("animationend", () => gain.remove());
+
+  updateHeatUI();
+  setTimeout(() => {
+    bitten = false;
+    heat = 0;
+    pumpkinEl.textContent = "🎃";
+    pumpkinEl.classList.remove("bitten");
+    updateHeatUI();
+  }, 2000);
+}
+
 pumpkinEl.addEventListener("click", (event) => {
+  if (bitten) return;
+
   if (holdWhisper) {
     holdWhisper = false;
     whisperEl.textContent = WHISPERS[whisperStage].text;
   }
 
-  let amount = state.clickPower;
-  let label = null;
+  const mult = heatMult();
+  let amount = Math.floor(state.clickPower * mult)
+  let label = mult > 1 ? "+" + fmt(amount) + " (x" + mult + ")" : null;
   if (blinking) {
     amount += Math.max(50, state.perSecond * 2);
     label = "+" + fmt(amount) + "!";
@@ -275,6 +359,13 @@ pumpkinEl.addEventListener("click", (event) => {
   state.souls += amount;
   state.totalSouls += amount;
   showGain(event, amount, label);
+
+  heat = Math.min(100, heat + 8);
+  if (heat >= 100) {
+    biteBack(event);
+  } else {
+    updateHeatUI();
+  }
   render();
 });
 
@@ -282,6 +373,10 @@ setInterval(() => {
     const gain = state.perSecond / 10;
     state.souls += gain;
     state.totalSouls += gain;
+  if (!bitten && heat > 0) {
+    heat = Math.max(0, heat - 2.6);
+    updateHeatUI();
+    }
     render();
 }, 100);
 
@@ -290,8 +385,9 @@ resetEl.addEventListener("click", reset);
 setInterval(save, 5000);
 window.addEventListener("beforeunload", save);
 document.addEventListener("visibilitychange", () => {
-    if (document.hidden) save();
-    document.title = document.hidden && state.totalSouls >= 600 ? "come back" : baseTitle;
+  if (document.hidden) save();
+  const act = ACTS[Math.max(0, currentAct)];
+  document.title = document.hidden && act.id >= 2 ? act.awayTitle : baseTitle;
 });
 
 buildShop();

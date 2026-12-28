@@ -19,6 +19,18 @@ body {
     background: var(--bg);
     color: var(--text);
     font-family: Georgia, 'Times New Roman', Times, serif;
+    transition: background 1.2s ease, color 1.2s ease;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 35%, rgba(0, 0, 0, var(--vignette, 0.35)) 100%);
+    transition: background 1.2s ease, opacity 1.2s ease;
+    z-index: 1;
 }
 
 .game {
@@ -26,6 +38,8 @@ body {
     grid-template-columns: 1fr 320px;
     gap: 48px;
     width: min(960px, 92vw);
+    position: relative;
+    z-index: 2;
 }
 
 .altar {
@@ -200,4 +214,117 @@ body {
 .upgrade.mystery .up-name,
 .upgrade.mystery .up-desc {
     font-style: italic;
+}
+
+body[data-act="2"] {
+    --bg: #0c0a0b;
+    --panel: #151112;
+    --accent: #cf6324;
+    --vignette: 0.5;
+}
+
+body[data-act="3"] {
+    --bg: #0d080a;
+    --panel: #160e10;
+    --line: #312124;
+    --accent: #c84b28;
+    --vignette: 0.65;
+}
+
+body[data-act="4"] {
+    --bg: #0f0607;
+    --panel: #180b0d;
+    --line: #381e21;
+    --accent: #b83227;
+    --muted: #826969;
+    --vignette: 0.78;
+}
+
+body[data-act="5"] {
+    --bg: #080405;
+    --panel: #110809;
+    --line: #3d181b;
+    --text: #cfc2c2;
+    --muted: #7a6262;
+    --accent: #d12c2c;
+    --vignette: 0.88;
+}
+
+body[data-act="4"]::before,
+body[data-act="5"]::before {
+    animation: vignette-breathe 5s ease-in-out infinite;
+}
+
+@keyframes vignette-breathe {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 1; }
+}
+
+.act-label {
+    margin: 0 0 8px;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.8s ease;
+}
+
+.act-label.act-flash {
+    color: var(--accent);
+}
+
+.heat-wrap {
+    width: 150px;
+    margin: 14px auto 0;
+    min-height: 22px;
+}
+
+.heat-bar {
+    height: 4px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.heat-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.08s linear, background 0.2s ease;
+}
+
+.heat-wrap.danger .heat-fill {
+    background: #d12c2c;
+}
+
+.heat-text {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    min-height: 1em;
+}
+
+.heat-wrap.danger .heat-text {
+    color: #d12c2c;
+}
+
+.pumpkin.hot {
+    animation: jitter 0.12s infinite;
+}
+
+.pumpkin.bitten {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.gain.bad {
+    color: #d12c2c;
+}
+
+@keyframes jitter {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1px, -2px); }
+    100% { transform: translate(1px, 2px); }
 }

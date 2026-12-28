@@ -20,3 +20,11 @@ const WHISPERS = [
     { at: 15000, text: "Don't close the tab. It gets lonely." },
     { at: 50000, text: "You can't stop now." },
 ];
+
+const ACTS = [
+    { id: 1, at: 0,      label: "I · The Offering",  shopTitle: "Offering",   awayTitle: "ClickMeSpook" },
+    { id: 2, at: 300,    label: "II · The Watching", shopTitle: "Offer More", awayTitle: "it moved" },
+    { id: 3, at: 2500,   label: "III · The Bargain", shopTitle: "Feed It",    awayTitle: "come back" },
+    { id: 4, at: 25000,  label: "IV · The Hunger",   shopTitle: "Faster",     awayTitle: "don't leave me" },
+    { id: 5, at: 200000, label: "V · The Harvest",   shopTitle: "Take It",    awayTitle: "almost mine" },
+];
