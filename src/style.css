@@ -333,3 +333,64 @@ body[data-act="5"]::before {
     justify-content: space-between;
     gap: 8px;
 }
+
+.wisp {
+    position: fixed;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent), 0 0 24px var(--accent);
+    transition: left 6.5s linear, top 6.5s ease-in-out, opacity 0.4s ease, transform 0.12s ease;
+    z-index: 10;
+}
+
+.wisp.pale {
+    width: 15px;
+    height: 15px;
+    background: #e6dfd5;
+    box-shadow: 0 0 14px #e6dfd5, 0 0 26px rgba(230, 223, 213, 0.7);
+    transition: left 5s linear, top 5s ease-in-out, opacity 0.4s ease, transform 0.12s ease;
+}
+
+.wisp:hover {
+    transform: scale(1.3);
+}
+
+.wisp.fade {
+    opacity: 0;
+    pointer-events: none;
+}
+.stare-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+}
+
+body.staring .stare-overlay {
+    opacity: 1;
+}
+
+.stare-eye {
+    position: fixed;
+    font-size: 2.2rem;
+    opacity: 0.75;
+    filter: grayscale(0.6) brightness(0.75);
+}
+
+.stare-text {
+    color: #d12c2c;
+    font-size: 1.2rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-style: italic;
+}

@@ -412,3 +412,5 @@ if (earned > 0) {
 }
 render();
 scheduleBlink();
+scheduleWisp();
+scheduleStare();

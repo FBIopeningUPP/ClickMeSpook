@@ -70,3 +70,15 @@ function toggleMute(actId) {
     updateDrone(actId);
     return muted;
 }
+
+function playWisp(pale) {
+  if (pale) {
+    beep(660, 420, 0.25, "sine", 0.07);
+  } else {
+    beep(380, 620, 0.14, "sine", 0.07);
+  }
+}
+
+function playStareBeat() {
+  beep(62, 32, 0.16, "sine", 0.1);
+}
