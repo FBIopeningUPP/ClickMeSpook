@@ -85,14 +85,20 @@ function endStare(caught) {
   if (caught) {
     const loss = Math.min(Math.floor(state.souls * 0.1), Math.max(40, Math.floor(state.perSecond * 5)));
     state.souls = Math.max(0, state.souls - loss);
-    whisperEl.textContent = loss > 0 ? "I saw you. -" + fmt(loss) : "I saw you";
-    playBite(true);
+    whisperEl.textContent = loss > 0 ? "I saw you. -" + fmt(loss) : "I saw you.";
+    playBite();
+  } else {
+    const bonus = Math.max(120, Math.floor(state.perSecond * 10 + state.clickPower * 12));
+    state.souls += bonus;
+    state.totalSouls += bonus;
+    whisperEl.textContent = "Good. It passed. +" + fmt(bonus);
+    playWisp(true);
   }
   render();
 }
 
 function startStare() {
-  if (staing || bitten) return;
+  if (staring || bitten) return;
   staring = true;
   document.body.classList.add("staring");
   holdWhisper = true;

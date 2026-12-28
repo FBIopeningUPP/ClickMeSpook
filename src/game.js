@@ -8,6 +8,9 @@ const resetEl = document.getElementById("reset");
 const shopTitleEl = document.getElementById("shop-title");
 const actLabelEl = document.getElementById("act-label");
 const muteEl = document.getElementById("mute");
+const ashBoxEl = document.getElementById("ash-box");
+const ashInfoEl = document.getElementById("ash-info");
+const ashBtnEl = document.getElementById("ash-btn");
 const heatFillEl = document.getElementById("heat-fill");
 const heatTextEl = document.getElementById("heat-text");
 const heatWrapEl = heatFillEl.parentElement.parentElement;
@@ -16,12 +19,20 @@ const baseTitle = document.title;
 console.log("ClickMeSpook loaded");
 
 const state = {
-    souls: 0,
-    totalSouls: 0,
-    owned: {},
-    clickPower: 1,
-    perSecond: 0,
+  souls: 0,
+  totalSouls: 0,
+  owned: {},
+  clickPower: 1,
+  perSecond: 0,
+  embers: 0,
+  loops: 0,
 };
+
+const LOOP_LINES = [
+  "back again? you sell like ash",
+  "it remmebers the fire",
+  "burning it wont make it leave",
+];
 
 const shopButtons = {};
 const shopRows = {};
@@ -50,7 +61,9 @@ function save() {
         souls: state.souls,
         totalSouls: state.totalSouls,
         owned: state.owned,
-        savedAt: Date.now(),
+      savedAt: Date.now(),
+      embers: state.embers,
+        loops: state.loops,
     };
     try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -79,6 +92,8 @@ function load() {
   const earned = Math.floor(state.perSecond * seconds);
   state.souls += earned;
   state.totalSouls += earned;
+  state.embers = data.embers || 0;
+  state.loops = data.loops || 0;
   return earned;
 }
 
@@ -121,6 +136,15 @@ function getBuyPlan(up) {
     return { qty: buyMode, cost, canBuy: state.souls >= cost };
 }
 
+function pendingEmbers() {
+  if (state.totalSouls < 25000) return 0;
+  return Math.floor(Math.sprt(state.totalSouls / 25000));
+}
+
+function emberMult() {
+  return 1 + state.embers * 0.2;
+}
+
 function recalc() {
     state.clickPower = 1;
     state.perSecond = 0;
@@ -131,7 +155,44 @@ function recalc() {
         } else {
             state.perSecond += total;
         }
-    }
+  }
+  state.clickPower = click * mult;
+  state.perSecond = auto * mult;
+}
+
+function updateAshUI() {
+  const gain = pendingEmbers();
+  const show = state.embers > 0 || state.totalSouls >= 15000;
+  ashBoxEl.hidden = !show;
+  if (!show) return;
+
+  const bonusPct = Math.round(state.embers * 20);
+  ashInfoEl.textContent = "Embers:" + state.embers + " (" + bonusPct + "%)" + (gain > 0 ? " • +" + gain + "ready" : " • 25k for next")
+  ashBtnEl.disabled = gain <= 0;
+}
+
+function riteOfAsh() {
+  const gain = pendingEmbers();
+  if (gain <= 0) return;
+  if (!confirm("Burn this run for +" + gain + " Ember(s)? (+20% each forever)")) return;
+
+  state.embers += gain;
+  state.loops += 1;
+  state.souls = 0;
+  state.totalSouls = 0;
+  state.owned = {}
+  heat = 0;
+  bitten = false;
+  whisperStage = -1;
+  currentAct = -1;
+  holdWhisper = true
+  whisperEl.textContent = LOOP_LINES[(state.loops - 1) % LOOP_LINES.length];
+
+  playBite();
+  recalc();
+  save();
+  updateHeatUI();
+  render();
 }
 
 function buy(up) {
@@ -213,6 +274,7 @@ function updateWhisper() {
 function render() {
   updateAct();
   updateWhisper();
+  updateAshUI();
   soulCountEl.textContent = fmt(state.souls);
   soulRateEl.textContent = state.perSecond % 1 === 0 ? fmt(state.perSecond) : state.perSecond.toFixed(1);
 
@@ -389,6 +451,7 @@ setInterval(() => {
 }, 100);
 
 resetEl.addEventListener("click", reset);
+ashBtnEl.addEventListener("click", riteOfAsh);
 muteEl.textContent = muted ? "Sound: Off" : "Sound: On";
 muteEl.addEventListener("click", () => {
     const isMuted = toggleMute(ACTS[Math.max(0, currentAct)].id);

@@ -394,3 +394,35 @@ body.staring .stare-overlay {
     text-transform: uppercase;
     font-style: italic;
 }
+
+.ash-box {
+    border-top: 1px solid var(--line);
+    margin: 0 0 14px;
+    padding-top: 12px;
+}
+
+.ash-info {
+    margin: 0 0 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.ash-btn {
+    width: 100%;
+    background: none;
+    border: 1px solid #b83227;
+    color: #d8cfc4;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.ash-btn:hover:not(:disabled) {
+    background: rgba(184, 50, 39, 0.2);
+}
+
+.ash-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
