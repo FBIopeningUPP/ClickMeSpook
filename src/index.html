@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClickMeSpoool</title>
+    <title>ClickMeSpook</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +18,14 @@
         </section>
 
         <aside class="shop">
-            <h2 id="shop-title">Offering</h2>
+            <div class="shop-hear">
+                <h2 id = "shop-title">Offering</h2>
+                <div class="buy-modes">
+                    <button class="mode-btn active" data-mode="1">x1</button>
+                    <button class="mode-btn" data-mode="10">x10</button>
+                    <button class="mode-btn" data-mode="max">MAX</button>
+                </div>
+            </div>
             <ul id="shop-list"></ul>
             <button id="reset" class="reset">Reset</button>
         </aside>

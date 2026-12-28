@@ -66,8 +66,15 @@ body {
     padding: 20px;
 }
 
+.shop-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
 .shop h2 {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 1.1rem;
     font-weight: normal;
     letter-spacing: 0.08em;
@@ -75,10 +82,32 @@ body {
     color: var(--muted);
 }
 
+.buy-modes {
+    display: flex;
+    gap: 4px;
+}
+
+.mode-btn {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 2px 7px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.mode-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
 #shop-list {
     list-style: none;
     margin: 0 0 20px;
-    padding: 0;
+    padding: 0 4px 0 0;
+    max-height: 360px;
+    overflow-y: auto;
 }
 
 .reset {
@@ -161,4 +190,14 @@ body {
 
 .pumpkin {
     filter: brightness(calc(1 - var(--creep, 0) * 0.4));
+}
+
+.upgrade.mystery {
+    opacity: 0.35;
+    border-style: dashed;
+}
+
+.upgrade.mystery .up-name,
+.upgrade.mystery .up-desc {
+    font-style: italic;
 }
