@@ -153,11 +153,31 @@ function showGain(event, amount) {
     gain.addEventListener("animationend", () => gain.remove());
 }
 
+let blinking = false;
+
+function endBlink() {
+    blinking = false;
+    pumpkinEl.textContent = "🎃";
+}
+
+function startBlink() {
+    blining = true;
+    pumpkinEl.textContent = "👁️";
+    setTimeout(endBlink, 2500);
+}
+
+function scheduleBlink() {
+        setTimeout(() => {
+            it (state.totalSouls >= 600) startBlink();
+            scheduleBlink();
+        }, 25000 + Math.random() * 35000);
+}
+
 pumpkinEl.addEventListener("click", (event) => {
-    state.souls += state.clickPower;
-    state.totalSouls += state.clickPower;
-    showGain(event, state.clickPower);
-    render();   
+    let amount = state.clickPower;
+    if (blinking) {
+        amount += Math.max(50, state.perSecond)
+    }
 });
 
 setInterval(() => {
