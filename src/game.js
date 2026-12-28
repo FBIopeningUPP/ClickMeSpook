@@ -7,6 +7,7 @@ const resetEl = document.getElementById("reset");
 
 const shopTitleEl = document.getElementById("shop-title");
 const actLabelEl = document.getElementById("act-label");
+const muteEl = document.getElementById("mute");
 const heatFillEl = document.getElementById("heat-fill");
 const heatTextEl = document.getElementById("heat-text");
 const heatWrapEl = heatFillEl.parentElement.parentElement;
@@ -139,6 +140,7 @@ function buy(up) {
 
     state.souls -= plan.cost;
     state.owned[up.id] = ownedCount(up) + plan.qty;
+    playBuy();
     recalc();
     render();
 }
@@ -185,6 +187,7 @@ function updateAct() {
   document.body.dataset.act = String(act.id);
   actLabelEl.textContent = act.label;
   shopTitleEl.textContent = act.shopTitle;
+  updateDrone(act.id);
 
   if (!firstRun) {
     actLabelEl.classList.add("act-flash");
@@ -295,9 +298,10 @@ function endBlink() {
 }
 
 function startBlink() {
-  if (blinking || blinking) return;
+  if (blinking || bitten) return;
   blinking = true;
   pumpkinEl.textContent = "👁️";
+  playBlink();
   blinkTimer = setTimeout(endBlink, 2500);
 }
 
@@ -313,6 +317,7 @@ function biteBack(event) {
   bitten = true;
   heat = 100;
   pumpkinEl.textContent = "💀";
+  playBite();
   pumpkinEl.classList.add("bitten");
 
   const loss = Math.min(Math.floor(state.souls * 0.08), Math.max(25, Math.floor(state.perSecond * 4)));
@@ -359,6 +364,9 @@ pumpkinEl.addEventListener("click", (event) => {
   state.souls += amount;
   state.totalSouls += amount;
   showGain(event, amount, label);
+  ensureAudio();
+  updateDrone(ACTS[Math.max(0, currentAct)].id);
+  playClick(heat);
 
   heat = Math.min(100, heat + 8);
   if (heat >= 100) {
@@ -381,6 +389,11 @@ setInterval(() => {
 }, 100);
 
 resetEl.addEventListener("click", reset);
+muteEl.textContent = muted ? "Sound: Off" : "Sound: On";
+muteEl.addEventListener("click", () => {
+    const isMuted = toggleMute(ACTS[Math.max(0, currentAct)].id);
+    muteEl.textContent = isMuted ? "Sound: Off" : "Sound: On";
+});
 
 setInterval(save, 5000);
 window.addEventListener("beforeunload", save);
