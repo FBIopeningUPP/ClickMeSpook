@@ -468,9 +468,9 @@ resetEl.addEventListener("click", reset);
 ashBtnEl.addEventListener("click", riteOfAsh);
 
 endingBtnEl.addEventListener("click", () => {
-  endingStateEl.textContent = "Souls gathered" + fmt(state.totalSouls) +
-    " Embers: " + state.embers +
-    " Loops: " + state.loops;
+  endingStateEl.textContent = "Souls gathered: " + fmt(state.totalSouls) +
+    " • Embers: " + state.embers +
+    " • Loops: " + state.loops;
   endingScreenEl.hidden = false;
   playBuy();
 })
