@@ -120,7 +120,6 @@ function scheduleStare() {
   setTimeout(() => {
     if (state.totalSouls >= 300) startStare();
     scheduleStare();
-    scheduleCandleOut();
   }, delay);
 }
 
@@ -131,8 +130,8 @@ let candleOut = false;
 let sparksLeft = 0;
 
 function moveLight(x, y) {
-  darkOverlayEl.style.setProperty("--max", x + "px");
-  darkOverlayEl.style.setProperty("--max", y + "px");
+  darkOverlayEl.style.setProperty("--mx", x + "px");
+  darkOverlayEl.style.setProperty("--my", y + "px");
 }
 
 document.addEventListener("mousemove", (event) => {
@@ -141,7 +140,7 @@ document.addEventListener("mousemove", (event) => {
 });
 
 document.addEventListener("touchmove", (event) => {
-  if (!candleOut || event.touches[0]) return;
+  if (!candleOut || !event.touches[0]) return;
   moveLight(event.touches[0].clientX, event.touches[0].clientY);
 }, { passive: true });
 

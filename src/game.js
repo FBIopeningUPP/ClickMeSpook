@@ -486,6 +486,7 @@ render();
 scheduleBlink();
 scheduleWisp();
 scheduleStare();
+scheduleCandleOut();
 
 document.addEventListener("keydown", (event) => {
   if (event.repeat) return;
