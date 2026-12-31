@@ -41,9 +41,9 @@ function beep(freqStart, freqEnd, dur, type, vol) {
   const gain = audioCtx.createGain();
   osc.type = type || "sine";
   osc.frequency.setValueAtTime(freqStart, now);
-  osc.frequency.exponentialRampValueAtTime(Math.max(20, freqEnd), now + dur);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
   gain.gain.setValueAtTime(vol || 0.8, now);
-  gain.gain.exponentialRampValueAtTime(0.0001, now + dur);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
   osc.start(now);

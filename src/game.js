@@ -84,6 +84,8 @@ function load() {
     state.souls = data.souls || 0;
     state.totalSouls = data.totalSouls || 0;
     state.owned = data.owned || {};
+    state.embers = data.embers || 0;
+    state.loops = data.loops || 0;
     recalc();
 
   if (!data.savedAt || state.perSecond <= 0) return 0;
@@ -92,8 +94,6 @@ function load() {
   const earned = Math.floor(state.perSecond * seconds);
   state.souls += earned;
   state.totalSouls += earned;
-  state.embers = data.embers || 0;
-  state.loops = data.loops || 0;
   return earned;
 }
 
@@ -138,7 +138,7 @@ function getBuyPlan(up) {
 
 function pendingEmbers() {
   if (state.totalSouls < 25000) return 0;
-  return Math.floor(Math.sprt(state.totalSouls / 25000));
+  return Math.floor(Math.sqrt(state.totalSouls / 25000));
 }
 
 function emberMult() {
@@ -146,16 +146,17 @@ function emberMult() {
 }
 
 function recalc() {
-    state.clickPower = 1;
-    state.perSecond = 0;
+    let click = 1;
+    let auto = 0;
     for (const up of UPGRADES) {
         const total = up.amount * ownedCount(up);
         if (up.type === "click") {
-            state.clickPower += total;
+            click += total;
         } else {
-            state.perSecond += total;
+            auto += total;
         }
   }
+  const mult = emberMult();
   state.clickPower = click * mult;
   state.perSecond = auto * mult;
 }
@@ -167,7 +168,7 @@ function updateAshUI() {
   if (!show) return;
 
   const bonusPct = Math.round(state.embers * 20);
-  ashInfoEl.textContent = "Embers:" + state.embers + " (" + bonusPct + "%)" + (gain > 0 ? " • +" + gain + "ready" : " • 25k for next")
+  ashInfoEl.textContent = "Embers: " + state.embers + " (" + bonusPct + "%)" + (gain > 0 ? " • +" + gain + " ready" : " • 25k for next")
   ashBtnEl.disabled = gain <= 0;
 }
 
@@ -204,6 +205,7 @@ function buy(up) {
     playBuy();
     recalc();
     render();
+    save();
 }
 
 function buildShop() {
