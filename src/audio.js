@@ -82,3 +82,12 @@ function playWisp(pale) {
 function playStareBeat() {
   beep(62, 32, 0.16, "sine", 0.1);
 }
+
+function playBlowOut() {
+  beep(180, 42, 0.35, "sawtooth", 0.08);
+}
+
+function playSpark(countLeft) {
+  const base = 420 + (3 - countLeft) * 140;
+  beep(base, base + 120, 0.12, "sine", 0.08);
+}

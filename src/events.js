@@ -98,7 +98,7 @@ function endStare(caught) {
 }
 
 function startStare() {
-  if (staring || bitten) return;
+  if (staring || bitten || candleOut) return;
   staring = true;
   document.body.classList.add("staring");
   holdWhisper = true;
@@ -120,5 +120,77 @@ function scheduleStare() {
   setTimeout(() => {
     if (state.totalSouls >= 300) startStare();
     scheduleStare();
+    scheduleCandleOut();
+  }, delay);
+}
+
+const darkOverlayEl = document.getElementById("dark-overlay");
+const darkTextEl = document.getElementById("dark-text");
+
+let candleOut = false;
+let sparksLeft = 0;
+
+function moveLight(x, y) {
+  darkOverlayEl.style.setProperty("--max", x + "px");
+  darkOverlayEl.style.setProperty("--max", y + "px");
+}
+
+document.addEventListener("mousemove", (event) => {
+  if (!candleOut) return;
+  moveLight(event.clientX, event.clientY);
+});
+
+document.addEventListener("touchmove", (event) => {
+  if (!candleOut || event.touches[0]) return;
+  moveLight(event.touches[0].clientX, event.touches[0].clientY);
+}, { passive: true });
+
+function endCandleOut() {
+  candleOut = false;
+  sparksLeft = 0;
+  document.body.classList.remove("candle-out");
+  document.querySelectorAll(".spark").forEach((el) => el.remove());
+
+  const bonus = Math.max(150, Math.floor(state.perSecond * 12 + state.clickPower * 15));
+  state.souls += bonus;
+  state.totalSouls += bonus;
+  holdWhisper = true;
+  whisperEl.textContent = "the flame remembers. +" + fmt(bonus);
+  render();
+}
+
+function startCandleOut() {
+  if (candleOut || staring || bitten) return;
+  candleOut = true;
+  sparksLeft = 3;
+  document.body.classList.add("candle-out");
+  darkTextEl.textContent = "relight it (0/3)";
+  moveLight(window.innerWidth / 2, window.innerHeight / 2);
+  playBlowOut();
+
+  for (let i = 0; i < 3; i++) {
+    const spark = document.createElement("button");
+    spark.className = "spark";
+    spark.setAttribute("aria-label", "catch the spark");
+    spark.style.left = (12 + Math.random() * 76) + "vw";
+    spark.style.top = (16 + Math.random() * 68) + "vh";
+    spark.addEventListener("click", (event) => {
+      event.stopPropagation();
+      spark.remove();
+      sparksLeft -= 1;
+      const found = 3 - sparksLeft;
+      darkTextEl.textContent = "relight it (" + found + "/3)";
+      playSpark(sparksLeft);
+      if (sparksLeft <= 0) endCandleOut();
+    });
+    document.body.appendChild(spark);
+  }
+}
+
+function scheduleCandleOut() {
+  const delay = 55000 + Math.random() * 35000;
+  setTimeout(() => {
+    if (state.totalSouls >= 900) startCandleOut();
+    scheduleCandleOut();
   }, delay);
 }
