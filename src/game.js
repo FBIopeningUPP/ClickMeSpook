@@ -318,8 +318,15 @@ function showGain(event, amount, label) {
   const gain = document.createElement("span");
   gain.className = "gain";
   gain.textContent = label || "+" + fmt(amount);
-  gain.style.left = event.clientX + "px";
-  gain.style.top = event.clientY + "px";
+  let x = event.clientX;
+  let y = event.clientY;
+  if (!x && !y) {
+    const rect = pumpkinEl.getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.top + rect.height / 3;
+  }
+  gain.style.left = x + "px";
+  gain.style.top = y + "px";
   document.body.appendChild(gain);
   gain.addEventListener("animationend", () => gain.remove());
 }
@@ -477,3 +484,17 @@ render();
 scheduleBlink();
 scheduleWisp();
 scheduleStare();
+
+document.addEventListener("keydown", (event) => {
+  if (event.repeat) return;
+  if (event.key === "m" || event.key === "M") {
+    muteEl.click();
+  } else if (event.code === "Space" && document.activeElement !== pumpkinEl) {
+    event.preventDefault();
+    if (staring) {
+      endStare(true);
+      return;
+    }
+    pumpkinEl.click();
+  }
+});
