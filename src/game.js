@@ -11,6 +11,10 @@ const muteEl = document.getElementById("mute");
 const ashBoxEl = document.getElementById("ash-box");
 const ashInfoEl = document.getElementById("ash-info");
 const ashBtnEl = document.getElementById("ash-btn");
+const endingBtnEl = document.getElementById("ending-btn");
+const endingScreenEl = document.getElementById("ending-screen");
+const endingStateEl = document.getElementById("ending-stats");
+const endingReplayEl = document.getElementById("ending-replay")
 const heatFillEl = document.getElementById("heat-fill");
 const heatTextEl = document.getElementById("heat-text");
 const heatWrapEl = heatFillEl.parentElement.parentElement;
@@ -277,6 +281,7 @@ function render() {
   updateAct();
   updateWhisper();
   updateAshUI();
+  endingBtnEl.hidden = state.totalSouls < 200000;
   soulCountEl.textContent = fmt(state.souls);
   soulRateEl.textContent = state.perSecond % 1 === 0 ? fmt(state.perSecond) : state.perSecond.toFixed(1);
 
@@ -461,6 +466,21 @@ setInterval(() => {
 
 resetEl.addEventListener("click", reset);
 ashBtnEl.addEventListener("click", riteOfAsh);
+
+endingBtnEl.addEventListener("click", () => {
+  endingStateEl.textContent = "Souls gathered" + fmt(state.totalSouls) +
+    " Embers: " + state.embers +
+    " Loops: " + state.loops;
+  endingScreenEl.hidden = false;
+  playBuy();
+})
+
+endingReplayEl.addEventListener("click", () => {
+  resetting = true;
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+})
+
 muteEl.textContent = muted ? "Sound: Off" : "Sound: On";
 muteEl.addEventListener("click", () => {
     const isMuted = toggleMute(ACTS[Math.max(0, currentAct)].id);

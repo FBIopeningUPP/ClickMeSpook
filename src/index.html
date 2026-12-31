@@ -21,6 +21,7 @@
             </div>
 
             <p class="whisper" id="whisper">Go on. Click it.</p>
+            <button id="ending-btn" class="ending-btn" hiddden>Feed it</button>
         </section>
 
         <aside class="shop">
@@ -54,6 +55,12 @@
 
     <div id="dark-overlay" class="dark-overlay" aria-hidden="true">
         <p id="dark-text" class="dark-text">relight it (0/3)</p>
+    </div>
+
+    <div id="ending-screen" class="ending-screen" hidden>
+        <p class="ending-title">It is full</p>
+        <p class="ending-sub" id="ending-stats"></p>
+        <button id="ending-replay" class="ending-btn">Play Again</button>
     </div>
 
     <script src="data.js"></script>

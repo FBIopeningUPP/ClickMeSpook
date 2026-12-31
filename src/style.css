@@ -503,3 +503,49 @@ body.candle-out .dark-overlay {
     0%, 100% { opacity: 0.7; }
     50% { opacity: 1; }
 }
+
+.ending-btn {
+    margin-top: 18px;
+    background: none;
+    border: 1px solid #d12c2c;
+    color: #d8cfc4;
+    padding: 9px 20px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.ending-btn:hover {
+    background: rgba(209, 44, 44, 0.25);
+}
+
+.ending-screen {
+    position: fixed;
+    inset: 0;
+    background: #050203;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 10px;
+    z-index: 40;
+    padding: 24px;
+}
+
+.ending-screen[hidden] {
+    display: none;
+}
+
+.ending-title {
+    margin: 0;
+    font-size: 2rem;
+    color: #d12c2c;
+    letter-spacing: 0.1em;
+}
+
+.ending-sub {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-style: italic;
+}
